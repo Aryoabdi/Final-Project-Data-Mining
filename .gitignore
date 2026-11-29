@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Output model & artefak berat yang digenerate lokal
+model_bertopic_mbg/
+*.npy
+hasil_bertopic.csv
+topics_over_time.csv
+
+# File iterasi lama (tidak dipakai di pipeline v2)
+preprocessing.py
+data_tweet_mbg_preprocessed.csv
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
