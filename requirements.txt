@@ -1,9 +1,22 @@
+# Data & Scientific Computing
 pandas
 numpy
 scikit-learn
+
+# NLP & Topic Modeling
 bertopic
 sentence-transformers
 umap-learn
 hdbscan
 gensim
 Sastrawi
+
+# Visualization
+matplotlib
+seaborn
+plotly
+
+# Jupyter Notebook Environment
+ipykernel
+jupyterlab
+nbformat

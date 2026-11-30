@@ -6,11 +6,16 @@ __pycache__/
 venv/
 env/
 
-# Output model & artefak berat yang digenerate lokal
-model_bertopic_mbg/
-*.npy
-hasil_bertopic.csv
-topics_over_time.csv
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Output model & artefak hasil lokal (pertahankan struktur folder via .gitkeep)
+models/*
+!models/.gitkeep
+outputs/results/*
+!outputs/results/.gitkeep
+outputs/figures/*
+!outputs/figures/.gitkeep
 
 # File iterasi lama (tidak dipakai di pipeline v2)
 preprocessing.py
