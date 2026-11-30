@@ -19,7 +19,8 @@ Final-Project-Data-Mining/
 ├── notebooks/
 │   ├── 01_preprocessing.ipynb                  # Pipeline preprocessing, EDA & visualisasi data
 │   ├── 02_bertopic.ipynb                       # Pemodelan topik BERTopic & Topics Over Time
-│   └── 03_evaluasi_analisis.ipynb              # Evaluasi (Coherence, Silhouette), Baseline & Analisis Media/Engagement
+│   ├── 03_evaluasi_analisis.ipynb              # Evaluasi (Coherence, Silhouette), Baseline & Analisis Media/Engagement
+│   └── 04_visualisasi.ipynb                  # Dashboard 11 visualisasi lengkap (inline & ekspor PNG)
 ├── src/
 │   ├── __init__.py
 │   ├── config.py                               # Konfigurasi terpusat path, konstanta & hyperparameter
@@ -27,7 +28,7 @@ Final-Project-Data-Mining/
 ├── models/                                     # Penyimpanan model BERTopic & embedding UMAP (lokal)
 ├── outputs/
 │   ├── results/                                # Output CSV hasil klaster, tren waktu & perbandingan model
-│   └── figures/                                # Output grafik PNG dan visualisasi interaktif HTML
+│   └── figures/                                # Output 11 grafik PNG dari 04_visualisasi.ipynb
 ├── .gitignore
 ├── README.md
 └── requirements.txt
@@ -46,6 +47,7 @@ Final-Project-Data-Mining/
 | `notebooks/01_preprocessing.ipynb` | Konversi waktu UTC → WIB, hapus `location`, filter bahasa Indonesia (`in`/`id`), buat `clean_text` & `clean_text_nostop`, hapus tweet `< 10` kata, *near-duplicate removal* (`cosine >= 0.90`), penandaan `is_media`, serta grafik EDA. |
 | `notebooks/02_bertopic.ipynb` | Embedding `paraphrase-multilingual-MiniLM-L12-v2`, reduksi dimensi UMAP 5D, clustering HDBSCAN, update kata kunci c-TF-IDF memakai `clean_text_nostop` + `STOP_DOMAIN`, klasterisasi hierarkis & reduksi topik (`28 → 12` topik non-outlier), visualisasi topik (dendrogram, heatmap, intertopic map, sebaran 2D), serta *Topics Over Time*. |
 | `notebooks/03_evaluasi_analisis.ipynb` | Evaluasi *Coherence* `c_v`, *Silhouette Score* ruang UMAP, proporsi outlier, perbandingan dengan **K-Means** & **NMF**, serta analisis **Media vs Warga** dan **Engagement per Topik**. |
+| `notebooks/04_visualisasi.ipynb` | Dashboard visualisasi lengkap berisi 11 grafik (EDA, struktur 12 topik, dendrogram, heatmap, MDS intertopic map, sebaran 2D, *Topics Over Time*, perbandingan model, Media vs Warga, dan engagement) yang tampil inline sekaligus diekspor ke `outputs/figures/`. |
 | `requirements.txt` | Daftar library Python (Data Science, NLP, Visualisasi, dan Jupyter). |
 
 ---
@@ -86,6 +88,8 @@ Pilih kernel **`Python 3.12 (FP Data Mining)`** lalu jalankan notebook secara be
    - Menghasilkan `outputs/results/hasil_bertopic.csv`, `outputs/results/hierarchical_topics.csv`, `outputs/results/topics_over_time.csv`, `models/umap_embeddings.npy`, `models/model_bertopic_mbg/`, serta menampilkan seluruh visualisasi topik (dendrogram hierarki, heatmap kemiripan topik, grid kata kunci, intertopic distance map, peta sebaran 2D, dan *Topics Over Time*) langsung di notebook.
 3. **`notebooks/03_evaluasi_analisis.ipynb`**
    - Menampilkan metrik evaluasi (*Coherence* `c_v`, *Silhouette Score*, proporsi outlier), perbandingan **BERTopic vs K-Means vs NMF** (`outputs/results/perbandingan_model.csv`), serta grafik analisis **Media vs Warga** dan **Engagement per Topik** langsung di notebook.
+4. **`notebooks/04_visualisasi.ipynb`** *(opsional / dashboard lengkap)*
+   - Menampilkan seluruh **11 visualisasi** terpadu dari tahap EDA, struktur 12 topik, *Topics Over Time*, hingga evaluasi & engagement secara inline dan menyimpan versi PNG resolusi tinggi ke `outputs/figures/`.
 
 ---
 

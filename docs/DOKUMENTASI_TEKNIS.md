@@ -20,9 +20,10 @@ Final-Project-Data-Mining/
 ├── notebooks/
 │   ├── 01_preprocessing.ipynb                  # Tahap 1: Preprocessing, EDA & visualisasi inline
 │   ├── 02_bertopic.ipynb                       # Tahap 2: BERTopic, hierarki, reduksi topik & visualisasi inline
-│   └── 03_evaluasi_analisis.ipynb              # Tahap 3: Evaluasi, baseline K-Means/NMF & analisis
+│   ├── 03_evaluasi_analisis.ipynb              # Tahap 3: Evaluasi, baseline K-Means/NMF & analisis
+│   └── 04_visualisasi.ipynb                  # Tahap 4: Dashboard 11 visualisasi lengkap (inline & PNG)
 ├── outputs/
-│   ├── figures/                                # Placeholder folder figur (.gitkeep)
+│   ├── figures/                                # Output 11 grafik PNG dari 04_visualisasi.ipynb
 │   └── results/
 │       ├── hasil_bertopic.csv                  # Dataset berlabel topic_awal & topic
 │       ├── hierarchical_topics.csv             # Struktur pohon penggabungan hierarkis
@@ -45,7 +46,7 @@ Final-Project-Data-Mining/
 - **Versi Library Teruji** (`requirements.txt`):
   - Data & Komputasi: `pandas==3.1.1`, `numpy==2.5.5`, `scikit-learn==1.9.1`
   - NLP & Topic Modeling: `bertopic==0.17.4`, `sentence-transformers==6.3.0`, `umap-learn==0.6.0`, `hdbscan==0.8.44`, `gensim==4.4.0`, `Sastrawi==1.0.1`, `torch==2.15.0`
-  - Visualisasi & Notebook: `matplotlib==3.11.2`, `seaborn==0.13.2`, `plotly==7.2.0`, `ipykernel==7.4.0`, `jupyterlab==4.6.6`, `nbformat==5.11.1`
+  - Visualisasi & Notebook: `matplotlib==3.11.2`, `seaborn==0.13.2`, `ipykernel==7.4.0`, `jupyterlab==4.6.6`, `nbformat==5.11.1`
 
 ---
 
@@ -108,6 +109,10 @@ Menyimpan seluruh konfigurasi terpusat menggunakan `pathlib.Path` (`PROJECT_ROOT
    - `KMeans(n_clusters=12, random_state=42, n_init=10)` dan `NMF(n_components=12, random_state=42, max_iter=300)`.
    - *Silhouette Score* baseline dihitung pada ruang `X_tfidf`.
 3. **Analisis Tambahan & 3 Grafik Inline**: `pd.crosstab(df["topic"], df["is_media"], normalize="columns")` (Warga vs Media) serta rata-rata `favorite_count`, `retweet_count`, dan `reply_count` per topik.
+
+### Tahap 4 — `notebooks/04_visualisasi.ipynb`
+1. **Desain Offline & Cepat**: Membaca langsung artefak tersimpan (`data_tweet_mbg_raw.csv`, `data_tweet_mbg_preprocessed_v2.csv`, `hasil_bertopic.csv`, `topics_over_time.csv`, `perbandingan_model.csv`, `umap_embeddings.npy`, `topics.json`, `topic_embeddings.safetensors`) tanpa memuat model PyTorch.
+2. **11 Grafik Terpadu (`SAVE_FIGURES = True`)**: Menghasilkan 11 visualisasi inline (`plt.show()`) sekaligus menyimpan PNG `150 DPI` ke `outputs/figures/` (`01_eda_funnel_bulanan.png` s.d. `11_engagement_per_topik.png`).
 
 ---
 
