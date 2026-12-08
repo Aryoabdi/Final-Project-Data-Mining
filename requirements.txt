@@ -1,21 +1,8 @@
-# Data & Scientific Computing
-pandas
-numpy
-scikit-learn
-
-# NLP & Topic Modeling
-bertopic
-sentence-transformers
-umap-learn
-hdbscan
-gensim
-Sastrawi
-
-# Visualization
-matplotlib
-seaborn
-
-# Jupyter Notebook Environment
-ipykernel
-jupyterlab
-nbformat
+# Dependensi runtime Dashboard Streamlit (MBG Pulse) — ringan untuk Streamlit Community Cloud
+streamlit>=1.40.0
+plotly>=5.24.0
+pandas>=2.2.0
+numpy>=1.26.0
+scikit-learn>=1.5.0
+scipy>=1.13.0
+safetensors>=0.4.5

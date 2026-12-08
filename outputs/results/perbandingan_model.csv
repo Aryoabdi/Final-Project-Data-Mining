@@ -1,0 +1,4 @@
+﻿Model,Jumlah Topik,Coherence c_v,Topic Diversity,Silhouette,Outlier
+BERTopic (UMAP + HDBSCAN),12,0.7558,0.8917,0.3968,0.249
+K-Means (TF-IDF),12,0.7824,0.7917,0.013,0.0
+NMF (TF-IDF),12,0.8447,0.9333,0.0146,0.0

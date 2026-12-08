@@ -9,11 +9,25 @@ env/
 # Jupyter Notebook
 .ipynb_checkpoints/
 
-# Output model & artefak hasil lokal (pertahankan struktur folder via .gitkeep)
+# Output model & artefak hasil lokal (izinkan artefak ringan yang dibutuhkan dashboard Streamlit)
 models/*
 !models/.gitkeep
+!models/umap_2d.npy
+!models/model_bertopic_mbg/
+!models/model_bertopic_mbg/*
+!models/model_bertopic_awal/
+models/model_bertopic_awal/*
+!models/model_bertopic_awal/topics.json
+!models/model_bertopic_awal/topic_embeddings.safetensors
+
 outputs/results/*
 !outputs/results/.gitkeep
+!outputs/results/hasil_bertopic.csv
+!outputs/results/evaluasi_reduksi_topik.csv
+!outputs/results/hierarchical_topics.csv
+!outputs/results/perbandingan_model.csv
+!outputs/results/topics_over_time.csv
+
 outputs/figures/*
 !outputs/figures/.gitkeep
 

@@ -17,6 +17,7 @@ Final-Project-Data-Mining/
 ├── models/
 │   ├── model_bertopic_awal/                    # Model BERTopic awal (28 topik, sebelum reduksi)
 │   ├── model_bertopic_mbg/                     # Model BERTopic final tereduksi (12 topik, safetensors)
+│   ├── umap_2d.npy                             # Proyeksi UMAP 2D terkomputasi awal (5.013 × 2, ~40 KB)
 │   └── umap_embeddings.npy                     # Koordinat UMAP 5D (5.013 × 5)
 ├── notebooks/
 │   ├── 01_preprocessing.ipynb                  # Tahap 1: Preprocessing, EDA & visualisasi inline
@@ -35,10 +36,15 @@ Final-Project-Data-Mining/
 ├── src/
 │   ├── __init__.py
 │   ├── config.py                               # Path terpusat, konstanta & hyperparameter
+│   ├── dashboard_data.py                       # Loader artefak ringan & ringkasan klaster untuk Streamlit
 │   └── text_utils.py                           # Utilitas cleaning teks & stopword Bahasa Indonesia
+├── .streamlit/
+│   └── config.toml                             # Tema dark obsidian & konfigurasi server Streamlit
+├── app.py                                      # Aplikasi dashboard interaktif Streamlit (MBG Pulse)
 ├── .gitignore
 ├── README.md
-└── requirements.txt
+├── requirements.txt                            # Dependensi runtime ringan untuk Streamlit Cloud
+└── requirements-notebooks.txt                  # Dependensi lengkap untuk menjalankan notebook 01–04
 ```
 
 ---
@@ -46,10 +52,9 @@ Final-Project-Data-Mining/
 ## 2. Lingkungan & Dependensi
 
 - **Python**: Diuji pada `Python 3.12.16` (direkomendasikan **Python 3.10–3.12 64-bit** agar wheel `torch`, `hdbscan`, `umap-learn`, dan `gensim` tersedia tanpa kompilasi C++ di Windows/macOS).
-- **Versi Library Teruji** (`requirements.txt`):
-  - Data & Komputasi: `pandas==3.1.1`, `numpy==2.5.5`, `scikit-learn==1.9.1`
-  - NLP & Topic Modeling: `bertopic==0.17.4`, `sentence-transformers==6.3.0`, `umap-learn==0.6.0`, `hdbscan==0.8.44`, `gensim==4.4.0`, `Sastrawi==1.0.1`, `torch==2.15.0`
-  - Visualisasi & Notebook: `matplotlib==3.11.2`, `seaborn==0.13.2`, `ipykernel==7.4.0`, `jupyterlab==4.6.6`, `nbformat==5.11.1`
+- **Pemisahan Dependensi**:
+  - `requirements.txt` *(Runtime Dashboard Streamlit — ringan untuk Streamlit Community Cloud)*: `streamlit`, `plotly`, `pandas`, `numpy`, `scikit-learn`, `scipy`, `safetensors`.
+  - `requirements-notebooks.txt` *(Pipeline Training Notebook lengkap)*: mewarisi `-r requirements.txt` ditambah `bertopic==0.17.4`, `sentence-transformers==6.3.0`, `umap-learn==0.6.0`, `hdbscan==0.8.44`, `gensim==4.4.0`, `Sastrawi==1.0.1`, `torch==2.15.0`, `matplotlib==3.11.2`, `seaborn==0.13.2`, `ipykernel==7.4.0`, `jupyterlab==4.6.6`, `nbformat==5.11.1`.
 
 ---
 
@@ -75,9 +80,13 @@ Menyimpan seluruh konfigurasi terpusat menggunakan `pathlib.Path` (`PROJECT_ROOT
 - `get_stopwords() -> tuple[set[str], str]`: menggunakan `Sastrawi.StopWordRemover` (**123 stopword**), dengan `FALLBACK_STOPWORDS` jika Sastrawi tidak terpasang.
 - `remove_stopwords(text: str, stopwords: set[str]) -> str`: menyaring kata stopword untuk menghasilkan teks representasi kata kunci.
 
+### `src/dashboard_data.py`
+- `load_dashboard_bundle() -> DashboardBundle`: memuat seluruh artefak ringan (`hasil_bertopic.csv`, `evaluasi_reduksi_topik.csv`, `hierarchical_topics.csv`, `perbandingan_model.csv`, `topics_over_time.csv`, `models/umap_2d.npy`, `models/model_bertopic_mbg/*`, serta metadata 28 topik awal) tanpa memuat PyTorch atau Sentence-Transformers di runtime.
+- `build_topic_summary_table()`, `compute_mds_coords()`, dan `compute_cosine_similarity_matrix()`: menyediakan ringkasan 12 topik, proyeksi *Intertopic Distance Map 2D* (MDS), dan matriks kemiripan kosinus (`28×28`) untuk tampilan interaktif.
+
 ---
 
-## 4. Alur Teknis Pipeline Notebook
+## 4. Alur Teknis Pipeline Notebook & Deployment Streamlit
 
 ### Tahap 1 — `notebooks/01_preprocessing.ipynb`
 1. **Metadata & Zona Waktu**: Hapus kolom `location`; konversi `created_at` (UTC) → `created_at_dt` (`Asia/Jakarta`) dan ekstrak `bulan` (`YYYY-MM`).
@@ -114,6 +123,15 @@ Menyimpan seluruh konfigurasi terpusat menggunakan `pathlib.Path` (`PROJECT_ROOT
 ### Tahap 4 — `notebooks/04_visualisasi.ipynb`
 1. **Desain Offline & Cepat**: Membaca langsung artefak tersimpan (`data_tweet_mbg_raw.csv`, `data_tweet_mbg_preprocessed_v2.csv`, `hasil_bertopic.csv`, `topics_over_time.csv`, `perbandingan_model.csv`, `umap_embeddings.npy`, `topics.json`, `topic_embeddings.safetensors`) tanpa memuat model PyTorch.
 2. **11 Grafik Terpadu (`SAVE_FIGURES = True`)**: Menghasilkan 11 visualisasi inline (`plt.show()`) sekaligus menyimpan PNG `150 DPI` ke `outputs/figures/` (`01_eda_funnel_bulanan.png` s.d. `11_engagement_per_topik.png`).
+
+### Tahap 5 — Deployment Dashboard Interaktif (`app.py` & `.streamlit/config.toml`)
+1. **Desain & Arsitektur Ringan**: Dashboard **MBG Pulse** memakai tema gelap *dark glassmorphism* (`#07070D` + aksen violet `#A78BFA`) dengan caching `@st.cache_resource` / `@st.cache_data` dan grafik interaktif **Plotly**.
+2. **4 Halaman Sesuai Tujuan Penelitian (*Unsupervised Topic Modeling*)**:
+   - **Dashboard**: 4 KPI *sparkline card* (*Total Tweet Bersih*, *Topik Non-Outlier*, *Coherence `c_v`*, *Topic Diversity*), daftar *Topik Prioritas MBG*, *Dinamika Topik Sepanjang Waktu* (mode *Tren Garis* & *Timeline Puncak*), tabel ringkasan 12 klaster, panel *Insight & Implikasi*, serta pencarian tweet instan.
+   - **Eksplorasi Topik**: *Intertopic Distance Map 2D* (MDS), peta sebaran 5.013 dokumen (`models/umap_2d.npy`), grafik skor c-TF-IDF per topik, dan penelusuran tweet (filter akun media/warga & kata kunci).
+   - **Evaluasi & Reduksi**: *trade-off* eksperimen reduksi (`28 → 12`), heatmap kemiripan kosinus `28×28` + tabel penggabungan hierarkis, serta perbandingan baseline **BERTopic vs K-Means vs NMF**.
+   - **Media & Engagement**: perbandingan proporsi Media vs Warga, rata-rata *Likes/Retweet/Reply* per topik, dan heatmap intensitas 12 topik × 6 periode waktu.
+3. **Kesiapan Streamlit Community Cloud**: `.gitignore` secara selektif mengizinkan artefak ringan (`~5,5 MB` total) dan `requirements.txt` hanya memuat dependensi runtime ringan agar proses build cepat dan hemat memori.
 
 ---
 

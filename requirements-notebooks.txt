@@ -1,0 +1,17 @@
+# Dependensi lengkap untuk menjalankan ulang seluruh Jupyter Notebook (01 s.d. 04)
+-r requirements.txt
+
+# NLP & Topic Modeling
+bertopic
+sentence-transformers
+umap-learn
+hdbscan
+gensim
+Sastrawi
+
+# Visualisasi Statis & Jupyter Environment
+matplotlib
+seaborn
+ipykernel
+jupyterlab
+nbformat

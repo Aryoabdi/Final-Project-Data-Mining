@@ -24,14 +24,19 @@ Final-Project-Data-Mining/
 ├── src/
 │   ├── __init__.py
 │   ├── config.py                               # Konfigurasi terpusat path, konstanta & hyperparameter
+│   ├── dashboard_data.py                       # Loader artefak ringan & ringkasan topik untuk Streamlit
 │   └── text_utils.py                           # Fungsi pembersihan teks & stopword Bahasa Indonesia (Sastrawi)
-├── models/                                     # Penyimpanan model BERTopic & embedding UMAP (lokal)
+├── models/                                     # Penyimpanan model BERTopic & proyeksi UMAP
 ├── outputs/
-│   ├── results/                                # Output CSV hasil klaster, tren waktu & perbandingan model
+│   ├── results/                                # Output CSV hasil klaster, evaluasi reduksi, tren & perbandingan model
 │   └── figures/                                # Output 11 grafik PNG dari 04_visualisasi.ipynb
+├── .streamlit/
+│   └── config.toml                             # Tema dark obsidian & konfigurasi Streamlit
+├── app.py                                      # Dashboard interaktif Streamlit (MBG Pulse)
 ├── .gitignore
 ├── README.md
-└── requirements.txt
+├── requirements.txt                            # Dependensi ringan runtime Streamlit Cloud
+└── requirements-notebooks.txt                  # Dependensi lengkap untuk menjalankan Jupyter Notebook
 ```
 
 ---
@@ -48,7 +53,10 @@ Final-Project-Data-Mining/
 | `notebooks/02_bertopic.ipynb` | Tahap Modeling murni: embedding `paraphrase-multilingual-MiniLM-L12-v2`, reduksi dimensi UMAP 5D, clustering HDBSCAN, update kata kunci c-TF-IDF memakai `clean_text_nostop` + `STOP_DOMAIN`, lalu simpan model & hasil awal (`28` topik non-outlier). |
 | `notebooks/03_evaluasi_analisis.ipynb` | Tahap Evaluasi & Analisis: evaluasi model awal (*Coherence* `c_v`, *Topic Diversity*, *Silhouette Score*, outlier, dendrogram & cosine heatmap), eksperimen & penerapan reduksi topik (`28 → 12`), validasi kualitatif, perbandingan baseline **K-Means** & **NMF**, *Topics Over Time*, analisis **Media vs Warga**, **Engagement**, dan implikasi hasil topik. |
 | `notebooks/04_visualisasi.ipynb` | Dashboard visualisasi lengkap berisi 11 grafik (EDA, struktur 12 topik, dendrogram, heatmap, MDS intertopic map, sebaran 2D, *Topics Over Time*, perbandingan model, Media vs Warga, dan engagement) yang tampil inline sekaligus diekspor ke `outputs/figures/`. |
-| `requirements.txt` | Daftar library Python (Data Science, NLP, Visualisasi, dan Jupyter). |
+| `src/dashboard_data.py` | Memuat artefak ringan (CSV, `topics.json`, `topic_embeddings.safetensors`, `umap_2d.npy`), menghitung MDS 2D & kemiripan kosinus, serta menyusun ringkasan 12 topik untuk dashboard Streamlit. |
+| `app.py` | Dashboard web interaktif **MBG Pulse** berbasis Streamlit & Plotly dengan tema *dark glassmorphism* berisi 4 halaman: *Dashboard*, *Eksplorasi Topik*, *Evaluasi & Reduksi*, dan *Media & Engagement*. |
+| `requirements.txt` | Dependensi runtime ringan khusus untuk menjalankan & deploy `app.py` di Streamlit Community Cloud. |
+| `requirements-notebooks.txt` | Dependensi lengkap (termasuk BERTopic, Sentence-Transformers, UMAP, HDBSCAN, Gensim, Sastrawi, JupyterLab) untuk menjalankan ulang seluruh notebook `01`–`04`. |
 
 ---
 
@@ -70,7 +78,10 @@ source .venv/bin/activate
 # .venv\Scripts\Activate.ps1
 
 pip install --upgrade pip
+# Untuk menjalankan dashboard Streamlit saja:
 pip install -r requirements.txt
+# Untuk menjalankan ulang seluruh Jupyter Notebook (01 s.d. 04):
+pip install -r requirements-notebooks.txt
 python -m ipykernel install --user --name fp-data-mining --display-name "Python 3.12 (FP Data Mining)"
 ```
 
@@ -92,6 +103,23 @@ Pilih kernel **`Python 3.12 (FP Data Mining)`** lalu jalankan notebook secara be
    - Membandingkan model final dengan **K-Means** & **NMF** (`outputs/results/perbandingan_model.csv`), serta menampilkan analisis *Topics Over Time*, **Media vs Warga**, **Engagement**, dan **Implikasi Hasil Topik**.
 4. **`notebooks/04_visualisasi.ipynb`** *(opsional / dashboard lengkap)*
    - Menampilkan seluruh **11 visualisasi** terpadu dari tahap EDA, struktur 12 topik, *Topics Over Time*, hingga evaluasi & engagement secara inline dan menyimpan versi PNG resolusi tinggi ke `outputs/figures/`.
+
+---
+
+## Menjalankan & Deploy Dashboard Streamlit (`app.py`)
+
+### 1. Jalankan Secara Lokal
+Pastikan virtual environment aktif dan dependensi sudah terpasang (`pip install -r requirements.txt`), lalu jalankan:
+```bash
+streamlit run app.py
+```
+Dashboard akan terbuka otomatis di `http://localhost:8501` dengan 4 halaman interaktif yang selaras dengan tujuan penelitian: **Dashboard**, **Eksplorasi Topik**, **Evaluasi & Reduksi**, dan **Media & Engagement**.
+
+### 2. Deploy ke Streamlit Community Cloud
+Repository ini sudah disiapkan siap-deploy (`requirements.txt` berisi dependensi ringan tanpa PyTorch/Jupyter, dan artefak ringan pada `models/` & `outputs/results/` sudah diizinkan di `.gitignore`):
+1. Buka [share.streamlit.io](https://share.streamlit.io), login dengan akun GitHub, klik **Create app** → **Deploy a public app from GitHub**.
+2. Pilih repository `Aryoabdi/Final-Project-Data-Mining`, branch `main`, dan **Main file path**: `app.py`.
+3. Klik **Deploy!** — aplikasi akan langsung membangun environment dari `requirements.txt` dan menyajikan 4 halaman dashboard secara otomatis.
 
 ---
 

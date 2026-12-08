@@ -1,0 +1,7 @@
+﻿Skenario,nr_topics,Topik Non-Outlier,Coherence c_v,Topic Diversity,Silhouette (UMAP),Outlier
+Model Awal (tanpa reduksi),None,28,0.7493,0.7821,0.5179,0.2494
+nr_topics = 15,15,14,0.7449,0.85,0.4175,0.2494
+nr_topics = 13 (Dipilih),13,12,0.7558,0.8917,0.3968,0.2494
+nr_topics = 12,12,11,0.762,0.8909,0.3187,0.2494
+nr_topics = 10,10,9,0.7324,0.9111,0.3792,0.2494
+nr_topics = 'auto',auto,7,0.6696,0.9143,-0.0256,0.2494
