@@ -17,11 +17,14 @@ FIGURES_DIR = PROJECT_ROOT / "outputs" / "figures"
 # File input & output utama
 RAW_DATA_PATH = DATA_RAW_DIR / "data_tweet_mbg_raw.csv"
 PROCESSED_DATA_PATH = DATA_PROCESSED_DIR / "data_tweet_mbg_preprocessed_v2.csv"
+BERTOPIC_INITIAL_RESULT_PATH = RESULTS_DIR / "hasil_bertopic_awal.csv"
 BERTOPIC_RESULT_PATH = RESULTS_DIR / "hasil_bertopic.csv"
 TOPICS_OVER_TIME_PATH = RESULTS_DIR / "topics_over_time.csv"
 HIERARCHICAL_TOPICS_PATH = RESULTS_DIR / "hierarchical_topics.csv"
+REDUCTION_EVAL_PATH = RESULTS_DIR / "evaluasi_reduksi_topik.csv"
 MODEL_COMPARISON_PATH = RESULTS_DIR / "perbandingan_model.csv"
 UMAP_EMBEDDINGS_PATH = MODELS_DIR / "umap_embeddings.npy"
+BERTOPIC_INITIAL_MODEL_DIR = MODELS_DIR / "model_bertopic_awal"
 BERTOPIC_MODEL_DIR = MODELS_DIR / "model_bertopic_mbg"
 
 # Daftar awal akun media untuk memisahkan berita dan opini warga
@@ -43,6 +46,7 @@ EMBEDDING_MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
 DEFAULT_MIN_WORDS = 10
 DEFAULT_COSINE_THRESHOLD = 0.90
 TARGET_NR_TOPICS = 13  # 12 topik non-outlier + 1 outlier (-1)
+REDUCTION_CANDIDATES = [15, 13, 12, 10, "auto"]
 RANDOM_STATE = 42
 
 

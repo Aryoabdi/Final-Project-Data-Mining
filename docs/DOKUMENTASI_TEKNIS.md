@@ -15,17 +15,20 @@ Final-Project-Data-Mining/
 │   ├── DOKUMENTASI_TEKNIS.md                   # Spesifikasi teknis, arsitektur & konfigurasi
 │   └── DOKUMENTASI_HASIL.md                    # Hasil eksperimen, evaluasi & analisis
 ├── models/
-│   ├── model_bertopic_mbg/                     # Model BERTopic tersimpan (safetensors)
+│   ├── model_bertopic_awal/                    # Model BERTopic awal (28 topik, sebelum reduksi)
+│   ├── model_bertopic_mbg/                     # Model BERTopic final tereduksi (12 topik, safetensors)
 │   └── umap_embeddings.npy                     # Koordinat UMAP 5D (5.013 × 5)
 ├── notebooks/
 │   ├── 01_preprocessing.ipynb                  # Tahap 1: Preprocessing, EDA & visualisasi inline
-│   ├── 02_bertopic.ipynb                       # Tahap 2: BERTopic, hierarki, reduksi topik & visualisasi inline
-│   ├── 03_evaluasi_analisis.ipynb              # Tahap 3: Evaluasi, baseline K-Means/NMF & analisis
+│   ├── 02_bertopic.ipynb                       # Tahap 2: Pemodelan awal BERTopic (28 topik non-outlier)
+│   ├── 03_evaluasi_analisis.ipynb              # Tahap 3: Evaluasi awal, reduksi topik (28→12), baseline & analisis implikasi
 │   └── 04_visualisasi.ipynb                  # Tahap 4: Dashboard 11 visualisasi lengkap (inline & PNG)
 ├── outputs/
 │   ├── figures/                                # Output 11 grafik PNG dari 04_visualisasi.ipynb
 │   └── results/
-│       ├── hasil_bertopic.csv                  # Dataset berlabel topic_awal & topic
+│       ├── hasil_bertopic_awal.csv             # Dataset berlabel topic_awal (sebelum reduksi)
+│       ├── evaluasi_reduksi_topik.csv          # Perbandingan metrik model awal vs skenario nr_topics
+│       ├── hasil_bertopic.csv                  # Dataset final berlabel topic_awal & topic
 │       ├── hierarchical_topics.csv             # Struktur pohon penggabungan hierarkis
 │       ├── topics_over_time.csv                # Tren frekuensi topik (6 interval)
 │       └── perbandingan_model.csv              # Ringkasan metrik BERTopic vs K-Means vs NMF
@@ -54,7 +57,7 @@ Final-Project-Data-Mining/
 
 ### `src/config.py`
 Menyimpan seluruh konfigurasi terpusat menggunakan `pathlib.Path` (`PROJECT_ROOT = Path(__file__).resolve().parent.parent`):
-- **Path Data & Artefak**: `RAW_DATA_PATH`, `PROCESSED_DATA_PATH`, `BERTOPIC_RESULT_PATH`, `TOPICS_OVER_TIME_PATH`, `HIERARCHICAL_TOPICS_PATH`, `MODEL_COMPARISON_PATH`, `UMAP_EMBEDDINGS_PATH`, `BERTOPIC_MODEL_DIR`.
+- **Path Data & Artefak**: `RAW_DATA_PATH`, `PROCESSED_DATA_PATH`, `BERTOPIC_INITIAL_RESULT_PATH`, `BERTOPIC_RESULT_PATH`, `REDUCTION_EVAL_PATH`, `TOPICS_OVER_TIME_PATH`, `HIERARCHICAL_TOPICS_PATH`, `MODEL_COMPARISON_PATH`, `UMAP_EMBEDDINGS_PATH`, `BERTOPIC_INITIAL_MODEL_DIR`, `BERTOPIC_MODEL_DIR`.
 - **Konstanta Domain**:
   - `AKUN_MEDIA`: set berisi **18 akun media berita** (`kompascom`, `tribunnews`, `RadioElshinta`, `SINDOnews`, `mediaindonesia`, `Metro_TV`, `inilahdotcom`, `pikiran_rakyat`, `hariankompas`, `officialfgmedia`, `detikcom`, `cnbcindonesia`, `CNNIndonesia`, `antaranews`, `kumparan`, `tempodotco`, `Beritasatu`, `liputan6dotcom`).
   - `STOP_DOMAIN`: **15 kata stopword domain** (`mbg`, `makan`, `bergizi`, `gratis`, `program`, `siswa`, `anak`, `yang`, `dan`, `di`, `ini`, `itu`, `untuk`, `dengan`, `tidak`).
@@ -63,6 +66,7 @@ Menyimpan seluruh konfigurasi terpusat menggunakan `pathlib.Path` (`PROJECT_ROOT
   - `DEFAULT_MIN_WORDS = 10`
   - `DEFAULT_COSINE_THRESHOLD = 0.90`
   - `TARGET_NR_TOPICS = 13` *(12 topik non-outlier + 1 outlier `-1`)*
+  - `REDUCTION_CANDIDATES = [15, 13, 12, 10, "auto"]`
   - `RANDOM_STATE = 42`
 - **`ensure_directories()`**: otomatis membuat `data/processed`, `models`, `outputs/results`, dan `outputs/figures` jika belum ada.
 
@@ -86,29 +90,26 @@ Menyimpan seluruh konfigurasi terpusat menggunakan `pathlib.Path` (`PROJECT_ROOT
    - Urutkan berdasarkan `created_at_dt` (pertahankan tweet paling awal), hitung `TfidfVectorizer(ngram_range=(1, 2), min_df=1)` + `cosine_similarity`, buang duplikat dengan kemiripan `>= 0.90`.
 5. **Penandaan Akun & Output**: Tandai `is_media` dari `AKUN_MEDIA`, simpan ke `data/processed/data_tweet_mbg_preprocessed_v2.csv` (`utf-8-sig`), dan tampilkan **3 grafik EDA inline**.
 
-### Tahap 2 — `notebooks/02_bertopic.ipynb`
+### Tahap 2 — `notebooks/02_bertopic.ipynb` *(Pemodelan Awal Murni)*
 1. **Sentence Embedding**: Encode `clean_text` menggunakan `SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")` → matriks `(5013, 384)`.
 2. **Reduksi Dimensi (UMAP 5D)**: `UMAP(n_neighbors=15, n_components=5, min_dist=0.0, metric="cosine", random_state=42)`. Koordinat `umap_5d` disimpan ke `models/umap_embeddings.npy`.
-3. **Clustering (HDBSCAN)**: `HDBSCAN(min_cluster_size=30, min_samples=10, metric="euclidean", cluster_selection_method="eom", prediction_data=True)`.
+3. **Clustering (HDBSCAN)**: `HDBSCAN(min_cluster_size=30, min_samples=10, metric="euclidean", cluster_selection_method="eom", prediction_data=True)` menghasilkan **28 topik awal** (`T0`–`T27`) + outlier `-1`.
 4. **Representasi c-TF-IDF**: `update_topics(docs_nostop, vectorizer_model=CountVectorizer(ngram_range=(1, 2), min_df=5, stop_words=STOP_DOMAIN))` tanpa mengubah keanggotaan klaster. Label awal disimpan ke `topic_awal`.
-5. **Klasterisasi Hierarkis & Reduksi Topik**:
-   - Hitung `topic_model.hierarchical_topics(docs_nostop)` serta *average linkage* pada jarak kosinus embedding topik awal.
-   - Jalankan `topic_model.reduce_topics(docs_nostop, nr_topics=13)` untuk menggabungkan `28 → 12` topik non-outlier; label akhir disimpan ke `topic`.
-6. **Visualisasi Inline (7 Grafik `matplotlib`/`seaborn`)**:
-   - Dendrogram klasterisasi hierarkis (28 topik awal) & heatmap matriks kemiripan kosinus (`28×28`).
-   - Distribusi jumlah tweet per topik (12 topik), grid `3×4` kata kunci c-TF-IDF, *Intertopic Distance Map 2D* (`MDS(n_components=2, metric="precomputed", init="classical_mds", random_state=42)`), peta sebaran dokumen UMAP 2D, dan tren *Topics Over Time* (`nr_bins=6`).
-7. **Serialisasi**: Model disimpan memakai format `safetensors` (`save_ctfidf=True`, `save_embedding_model=EMBEDDING_MODEL_NAME`) ke `models/model_bertopic_mbg/`.
+5. **Inspeksi & Serialisasi Model Awal**: Menampilkan distribusi 28 topik awal, menyimpan `hasil_bertopic_awal.csv`, `umap_embeddings.npy`, serta model awal berformat `safetensors` ke `models/model_bertopic_awal/`.
 
-### Tahap 3 — `notebooks/03_evaluasi_analisis.ipynb`
-1. **Metrik Evaluasi BERTopic**:
-   - Proporsi outlier (`topic == -1`).
-   - *Coherence* `c_v` via `gensim.models.coherencemodel.CoherenceModel` (10 kata kunci teratas tiap topik non-outlier yang terdapat di `Dictionary`).
-   - *Silhouette Score* pada ruang UMAP 5D (dokumen non-outlier).
-2. **Pembanding Baseline (`k = 12` topik)**:
+### Tahap 3 — `notebooks/03_evaluasi_analisis.ipynb` *(Evaluasi, Reduksi Berbasis Evaluasi, Baseline & Implikasi)*
+1. **Evaluasi Tahap 1 — Model Awal (`28` Topik, Sebelum Reduksi)**:
+   - Evaluasi kuantitatif: proporsi outlier (`topic == -1`), *Coherence* `c_v` (Gensim `CoherenceModel`, top-10 kata kunci), *Topic Diversity* (proporsi kata kunci unik top-10 di seluruh topik), dan *Silhouette Score* pada ruang UMAP 5D (dokumen non-outlier).
+   - Evaluasi diagnostik & kualitatif: `topic_model_awal.hierarchical_topics(docs_nostop)`, dendrogram hierarkis (*average linkage*, *cosine distance*), heatmap matriks kemiripan kosinus (`28×28`), serta inspeksi kata kunci 28 topik awal.
+2. **Evaluasi Tahap 2 — Reduksi Topik Berbasis Evaluasi (`28 → 12`)**:
+   - Menguji seluruh kandidat `REDUCTION_CANDIDATES = [15, 13, 12, 10, "auto"]` dari salinan bersih model awal, membandingkan *Coherence* `c_v`, *Topic Diversity*, dan *Silhouette Score* (`outputs/results/evaluasi_reduksi_topik.csv`).
+   - Menerapkan `reduce_topics(docs_nostop, nr_topics=13)` (`12` topik non-outlier + `1` outlier `-1`), menampilkan peta penggabungan + validasi kualitatif sampel tweet, distribusi topik, grid `3×4` kata kunci c-TF-IDF, dan *Intertopic Distance Map 2D* (MDS), lalu menyimpan model final ke `models/model_bertopic_mbg/`, `hasil_bertopic.csv`, dan `hierarchical_topics.csv`.
+3. **Evaluasi Tahap 3 — Pembanding Baseline (`k = 12` topik)**:
    - Matriks TF-IDF dari `TfidfVectorizer(max_features=5000, min_df=5, stop_words=STOP_DOMAIN)`.
-   - `KMeans(n_clusters=12, random_state=42, n_init=10)` dan `NMF(n_components=12, random_state=42, max_iter=300)`.
-   - *Silhouette Score* baseline dihitung pada ruang `X_tfidf`.
-3. **Analisis Tambahan & 3 Grafik Inline**: `pd.crosstab(df["topic"], df["is_media"], normalize="columns")` (Warga vs Media) serta rata-rata `favorite_count`, `retweet_count`, dan `reply_count` per topik.
+   - `KMeans(n_clusters=12, random_state=42, n_init=10)` dan `NMF(n_components=12, random_state=42, max_iter=300)` dibandingkan pada *Coherence* `c_v`, *Topic Diversity*, *Silhouette Score*, dan *Outlier* (`outputs/results/perbandingan_model.csv`).
+4. **Analisis Lanjutan & Implikasi Hasil Topik**:
+   - *Topics Over Time* (`nr_bins=6`, disimpan ke `outputs/results/topics_over_time.csv`).
+   - `pd.crosstab(df["topic"], df["is_media"], normalize="columns")` (Warga vs Media), rata-rata `favorite_count`, `retweet_count`, dan `reply_count` per topik, serta ringkasan implikasi kebijakan Program MBG.
 
 ### Tahap 4 — `notebooks/04_visualisasi.ipynb`
 1. **Desain Offline & Cepat**: Membaca langsung artefak tersimpan (`data_tweet_mbg_raw.csv`, `data_tweet_mbg_preprocessed_v2.csv`, `hasil_bertopic.csv`, `topics_over_time.csv`, `perbandingan_model.csv`, `umap_embeddings.npy`, `topics.json`, `topic_embeddings.safetensors`) tanpa memuat model PyTorch.

@@ -26,22 +26,22 @@ Dataset mentah awal berjumlah **6.229 baris × 15 kolom**. Pada data mentah terd
 
 ---
 
-## 2. Klasterisasi Awal & Justifikasi Reduksi Topik
+## 2. Evaluasi Model Awal & Reduksi Topik Berbasis Evaluasi
 
-Model BERTopic awal menghasilkan **28 topik non-outlier** (`T0`–`T27`) dan **1.250 tweet outlier (`-1`, 24,94%)**. Hasil analisis kemiripan kosinus dan dendrogram hierarkis menunjukkan adanya beberapa klaster yang saling tumpang tindih secara semantik (misalnya 5 topik pernyataan Presiden Prabowo/BGN, 2 topik aksi demo, 2 topik peran Polri/SPPG, dan beberapa topik kampanye gizi positif).
+Model BERTopic awal dari `02_bertopic.ipynb` menghasilkan **28 topik non-outlier** (`T0`–`T27`) dan **1.250 tweet outlier (`-1`, 24,94%)**. Pada **Tahap Evaluasi (`03_evaluasi_analisis.ipynb`)**, hasil analisis *Topic Diversity* (`0,7821`), matriks kemiripan kosinus (`28×28`), dan dendrogram hierarkis menunjukkan adanya beberapa klaster yang saling tumpang tindih secara semantik (misalnya 5 topik pernyataan Presiden Prabowo/BGN, 2 topik aksi demo, 2 topik peran Polri/SPPG, dan beberapa topik kampanye gizi positif).
 
-Pengujian target reduksi topik memberikan perbandingan sebagai berikut:
+Pengujian sistematis kandidat reduksi topik (`outputs/results/evaluasi_reduksi_topik.csv`) memberikan perbandingan sebagai berikut:
 
-| Skenario | Topik Non-Outlier | Coherence `c_v` | Silhouette (UMAP) | Catatan Interpretasi |
-| --- | :---: | :---: | :---: | --- |
-| Model Awal (tanpa reduksi) | 28 | 0,7493 | 0,5179 | Terlalu terfragmentasi pada sub-topik mirip |
-| `nr_topics = 15` | 14 | 0,7449 | 0,4175 | Sebagian sub-topik masih terpisah |
-| **`nr_topics = 13` (Dipilih)** | **12** | **0,7558** | **0,3968** | **Keseimbangan terbaik: topik homogen & kritik warga tetap terpisah** |
-| `nr_topics = 12` | 11 | 0,7620 | 0,3187 | Silhouette turun tajam; kritik warga tercampur kampanye positif |
-| `nr_topics = 10` | 9 | 0,7324 | 0,3792 | Mulai terjadi penggabungan isu yang berbeda |
-| `nr_topics = 'auto'` | 7 | 0,6696 | -0,0256 | *Over-merging*; struktur klaster rusak |
+| Skenario | Topik Non-Outlier | Coherence `c_v` | Topic Diversity | Silhouette (UMAP) | Catatan Interpretasi |
+| --- | :---: | :---: | :---: | :---: | --- |
+| Model Awal (tanpa reduksi) | 28 | 0,7493 | 0,7821 | 0,5179 | Terlalu terfragmentasi; 21,8% kata kunci teratas masih berulang |
+| `nr_topics = 15` | 14 | 0,7449 | 0,8500 | 0,4175 | Sebagian sub-topik masih terpisah |
+| **`nr_topics = 13` (Dipilih)** | **12** | **0,7558** | **0,8917** | **0,3968** | **Keseimbangan terbaik: koherensi & diversitas naik, kritik warga tetap terpisah** |
+| `nr_topics = 12` | 11 | 0,7620 | 0,8909 | 0,3187 | Silhouette turun tajam; kritik warga tercampur kampanye positif |
+| `nr_topics = 10` | 9 | 0,7324 | 0,9111 | 0,3792 | Mulai terjadi penggabungan isu yang berbeda |
+| `nr_topics = 'auto'` | 7 | 0,6696 | 0,9143 | -0,0256 | *Over-merging*; struktur klaster rusak |
 
-Oleh karena itu dipilih **`nr_topics = 13`** (**12 topik non-outlier** + **1 outlier `-1`**), yang justru meningkatkan *Coherence* `c_v` dari `0,7493` menjadi **`0,7558`**.
+Oleh karena itu dipilih **`nr_topics = 13`** (**12 topik non-outlier** + **1 outlier `-1`**), yang meningkatkan *Coherence* `c_v` dari `0,7493` menjadi **`0,7558`** sekaligus menaikkan *Topic Diversity* dari `0,7821` menjadi **`0,8917`** tanpa merusak struktur klaster.
 
 ---
 
@@ -70,15 +70,15 @@ Sebanyak **3.763 tweet (75,06%)** masuk ke dalam 12 topik utama, sementara **1.2
 
 Perbandingan dilakukan pada `k = 12` topik (`outputs/results/perbandingan_model.csv`):
 
-| Model | Jumlah Topik | Coherence `c_v` | Silhouette Score | Proporsi Outlier |
-| --- | :---: | :---: | :---: | :---: |
-| **BERTopic (UMAP + HDBSCAN)** | 12 | 0,7558 | **0,3968** *(ruang UMAP)* | 0,249 |
-| **K-Means (TF-IDF)** | 12 | 0,7824 | 0,0130 *(ruang TF-IDF)* | 0,000 |
-| **NMF (TF-IDF)** | 12 | **0,8447** | 0,0146 *(ruang TF-IDF)* | 0,000 |
+| Model | Jumlah Topik | Coherence `c_v` | Topic Diversity | Silhouette Score | Proporsi Outlier |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| **BERTopic (UMAP + HDBSCAN)** | 12 | 0,7558 | 0,8917 | **0,3968** *(ruang UMAP)* | 0,249 |
+| **K-Means (TF-IDF)** | 12 | 0,7824 | 0,7917 | 0,0130 *(ruang TF-IDF)* | 0,000 |
+| **NMF (TF-IDF)** | 12 | **0,8447** | **0,9333** | 0,0146 *(ruang TF-IDF)* | 0,000 |
 
 **Interpretasi Evaluasi:**
 - **Kualitas Pemisahan Klaster**: BERTopic unggul jauh pada *Silhouette Score* (`0,3968`) dibanding K-Means (`0,0130`) dan NMF (`0,0146`) karena embedding semantik + reduksi UMAP membentuk klaster padat dan memisahkan noise ke `-1`, sedangkan TF-IDF berdimensi tinggi memaksa seluruh dokumen masuk ke klaster sehingga batas antar-klaster sangat kabur.
-- **Koherensi Kata Kunci**: K-Means (`0,7824`) dan NMF (`0,8447`) memiliki *Coherence* `c_v` lebih tinggi karena keduanya mengoptimalkan ko-okurensi kata langsung pada matriks TF-IDF, sedangkan BERTopic mengelompokkan berdasarkan makna semantik kalimat utuh (`0,7558`, tergolong baik dan koheren).
+- **Koherensi & Diversitas Kata Kunci**: K-Means (`0,7824`) dan NMF (`0,8447`) memiliki *Coherence* `c_v` lebih tinggi karena keduanya mengoptimalkan ko-okurensi kata langsung pada matriks TF-IDF, sedangkan BERTopic mengelompokkan berdasarkan makna semantik kalimat utuh (`0,7558`, koheren) serta menghasilkan *Topic Diversity* tinggi (`0,8917`), lebih beragam dibanding K-Means (`0,7917`).
 
 ---
 
@@ -127,7 +127,16 @@ Berdasarkan 6 interval waktu pada `topics_over_time.csv`:
 
 ---
 
-## 7. Keterbatasan & Pengembangan Lanjutan
+## 7. Implikasi Hasil Topik bagi Pemangku Kebijakan
+
+1. **Prioritas Mitigasi Keamanan Pangan & Audit Dapur SPPG**: Dominasi volume **Kasus Keracunan (`T0`)** yang memuncak tajam pada Agustus 2026 serta tingginya *engagement* pada **Penutupan Dapur SPPG (`T7`: 360,91 likes)** menegaskan bahwa pengawasan standar keamanan pangan dan kualitas operasional dapur merupakan penentu utama kepercayaan publik terhadap Program MBG.
+2. **Transparansi Anggaran & Tata Kelola Hukum**: Tingginya percakapan seputar **Dugaan Korupsi (`T1`)** dan **APBN & Gugatan MK (`T5`)** menunjukkan perlunya keterbukaan rantai pengadaan, audit berkala, dan akuntabilitas alokasi anggaran agar program tidak terus dibayangi isu integritas.
+3. **Menjembatani Gap Media vs Aspirasi Warga**: Karena **Kritik Informal Warga (`T3`)** hampir sepenuhnya berasal dari akun non-media (`97,1%`) namun memicu interaksi tertinggi dan konsisten setiap bulan, evaluasi kebijakan publik tidak cukup hanya mengandalkan pemantauan media arus utama, melainkan perlu memanfaatkan *social listening* terhadap keluhan warga di media sosial.
+4. **Komunikasi Publik Berbasis Bukti Perbaikan**: Narasi kampanye formal (`T2`, `T8`) memperoleh *engagement* jauh lebih rendah dibanding isu kegagalan operasional; strategi komunikasi akan jauh lebih efektif bila disertai bukti perbaikan konkret pada aspek dapur, menu, dan pencegahan keracunan.
+
+---
+
+## 8. Keterbatasan & Pengembangan Lanjutan
 
 1. **Kata Tidak Baku pada c-TF-IDF**: Pada `T3` masih muncul kata slang (`yg, gak, ga, aja`) karena belum tercakup dalam daftar stopword baku Sastrawi; ke depan dapat ditambahkan kamus normalisasi slang Bahasa Indonesia.
 2. **Daftar `AKUN_MEDIA` Statis**: Penandaan `is_media` masih mengandalkan daftar manual 18 akun media besar, sehingga akun media daerah/alternatif berpotensi masih tercatat sebagai non-media.
